@@ -57,7 +57,11 @@ const AudioFX = {
   }
 };
 
-// --- VARIÁVEIS DE ESTADO ---
+// --- CONFIGURAÇÕES E VARIÁVEIS DE ESTADO ---
+const TRIPLE_SHOT_DURATION = 8000;
+const MAX_LIVES = 5;
+const LIFE_DROP_COOLDOWN = 35000; // 35 segundos de espera mínima entre quedas de vida
+
 let score = 0, lives = 3, phase = 1;
 let gameRunning = false, paused = false;
 
@@ -66,8 +70,8 @@ let activeBoss = null;
 let bossSpawnedThisPhase = false;
 let keys = {}, mouseDown = false, playerName = "Piloto";
 
-let tripleShotTimer = 0; // Tempo restante em ms (pausa junto com o jogo)
-const TRIPLE_SHOT_DURATION = 8000;
+let tripleShotTimer = 0;
+let lastLifeDropTime = 0;
 
 let spawnTimer = 0;
 let lastFrameTime = 0;
@@ -91,7 +95,7 @@ class Player {
     this.height = 45;
     this.x = canvas.width / 2 - this.width / 2;
     this.y = canvas.height - 70;
-    this.speed = 420; // pixels por segundo
+    this.speed = 420;
     this.shootCooldown = 0;
     this.invulnerableTimer = 0;
   }
@@ -115,7 +119,7 @@ class Player {
 
     if ((keys[' '] || keys['Spacebar'] || mouseDown) && this.shootCooldown <= 0) {
       this.fire();
-      this.shootCooldown = 190; // Cadência fixa de tiro (ms)
+      this.shootCooldown = 190;
     }
   }
 
@@ -131,7 +135,6 @@ class Player {
   }
 
   draw() {
-    // Efeito de piscar enquanto invulnerável
     if (this.invulnerableTimer > 0 && Math.floor(this.invulnerableTimer / 100) % 2 === 0) {
       return;
     }
@@ -189,7 +192,7 @@ class Enemy {
     this.width = 45; this.height = 35;
     this.x = Math.random() * (canvas.width - this.width);
     this.y = -40;
-    this.speed = 120 + phase * 18;
+    this.speed = 120 + phase * 15;
     
     const rand = Math.random();
     if (rand < 0.4) {
@@ -203,7 +206,7 @@ class Enemy {
     } else {
       this.type = 'SHOOTER';
       this.color = '#0088ff';
-      this.shotTimer = 800; // Primeiro tiro mais rápido
+      this.shotTimer = 800;
     }
   }
 
@@ -239,9 +242,9 @@ class Boss {
     this.x = canvas.width / 2 - this.width / 2;
     this.y = -100;
     this.targetY = 75;
-    this.maxHealth = 80 + phase * 30;
+    this.maxHealth = 250 + phase * 40; // Mais resistente para as fases 10, 20, 30...
     this.health = this.maxHealth;
-    this.speedX = 180;
+    this.speedX = 190;
     this.shotTimer = 0;
     this.hitFlash = 0;
   }
@@ -264,7 +267,7 @@ class Boss {
     }
 
     this.shotTimer += dt * 1000;
-    if (this.shotTimer >= 1300) {
+    if (this.shotTimer >= 1200) {
       const centerX = this.x + this.width / 2;
       const bottomY = this.y + this.height;
       enemyBullets.push(new EnemyBullet(centerX - 30, bottomY, -120, 300));
@@ -278,7 +281,6 @@ class Boss {
     ctx.shadowBlur = 15;
     ctx.shadowColor = '#ff0055';
 
-    // Pisca em branco quando atingido
     ctx.fillStyle = this.hitFlash > 0 ? '#ffffff' : '#aa0033';
     ctx.fillRect(this.x, this.y, this.width, this.height);
 
@@ -380,7 +382,7 @@ function damagePlayer() {
 
   lives--;
   livesEl.textContent = lives;
-  player.invulnerableTimer = 1500; // 1.5s de proteção
+  player.invulnerableTimer = 1500;
   createExplosion(player.x + player.width / 2, player.y + player.height / 2, 30);
   AudioFX.hit();
 
@@ -450,7 +452,6 @@ function updateBossBar() {
 }
 
 function drawHUDExtras() {
-  // Barra de tempo do Tiro Triplo
   if (tripleShotTimer > 0) {
     const pct = tripleShotTimer / TRIPLE_SHOT_DURATION;
     ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
@@ -486,7 +487,7 @@ function gameLoop(timestamp) {
   if (!gameRunning) return;
 
   if (!lastFrameTime) lastFrameTime = timestamp;
-  const dt = Math.min((timestamp - lastFrameTime) / 1000, 0.1); // Trava dt máximo em 0.1s
+  const dt = Math.min((timestamp - lastFrameTime) / 1000, 0.1);
   lastFrameTime = timestamp;
 
   if (paused) {
@@ -497,16 +498,20 @@ function gameLoop(timestamp) {
 
   drawBackground(dt);
 
-  // Spawn de inimigos e Boss controlado pelo deltaTime
+  // Spawn de inimigos e Boss (Chefão apenas nas fases 10, 20, 30...)
   spawnTimer += dt * 1000;
-  const spawnInterval = Math.max(350, 1000 - phase * 60);
+  const spawnInterval = Math.max(350, 1000 - phase * 45);
   if (spawnTimer >= spawnInterval) {
     spawnTimer = 0;
-    if (phase % 3 === 0 && !activeBoss && !bossSpawnedThisPhase) {
-      activeBoss = new Boss();
-      bossSpawnedThisPhase = true;
+
+    if (phase % 10 === 0) {
+      if (!activeBoss && !bossSpawnedThisPhase) {
+        activeBoss = new Boss();
+        bossSpawnedThisPhase = true;
+      }
+    } else {
+      enemies.push(new Enemy());
     }
-    enemies.push(new Enemy());
   }
 
   player.update(dt);
@@ -555,11 +560,12 @@ function gameLoop(timestamp) {
         bullets.splice(j, 1);
 
         if (activeBoss.health <= 0) {
-          score += 1000;
+          score += 2000;
           scoreEl.textContent = score;
           AudioFX.explosion();
           createExplosion(activeBoss.x + activeBoss.width / 2, activeBoss.y + activeBoss.height / 2, 60);
           
+          // Recompensa de vida garantida ao vencer o Chefão
           powerUps.push(new PowerUp(activeBoss.x + activeBoss.width / 2 - 14, activeBoss.y + activeBoss.height / 2, 'EXTRA_LIFE'));
 
           activeBoss = null;
@@ -595,11 +601,19 @@ function gameLoop(timestamp) {
         AudioFX.explosion();
         createExplosion(e.x + e.width / 2, e.y + e.height / 2);
 
+        // Sorteio de Power-Ups (Vida Extra rara com cooldown e limite máximo)
         const rand = Math.random();
-        if (rand < 0.15) {
+        const now = performance.now();
+        const canDropLife =
+          lives < MAX_LIVES &&
+          (now - lastLifeDropTime >= LIFE_DROP_COOLDOWN) &&
+          !powerUps.some(p => p.type === 'EXTRA_LIFE');
+
+        if (rand < 0.14) {
           powerUps.push(new PowerUp(e.x + e.width / 2 - 14, e.y, 'TRIPLE_SHOT'));
-        } else if (rand < 0.18) {
+        } else if (rand < 0.155 && canDropLife) {
           powerUps.push(new PowerUp(e.x + e.width / 2 - 14, e.y, 'EXTRA_LIFE'));
+          lastLifeDropTime = now;
         }
 
         enemies.splice(i, 1);
@@ -625,8 +639,13 @@ function gameLoop(timestamp) {
       if (p.type === 'TRIPLE_SHOT') {
         tripleShotTimer = TRIPLE_SHOT_DURATION;
       } else if (p.type === 'EXTRA_LIFE') {
-        lives++;
-        livesEl.textContent = lives;
+        if (lives < MAX_LIVES) {
+          lives++;
+          livesEl.textContent = lives;
+        } else {
+          score += 250;
+          scoreEl.textContent = score;
+        }
         createExplosion(player.x + player.width / 2, player.y + player.height / 2, 15);
       }
       powerUps.splice(i, 1);
@@ -647,8 +666,8 @@ function gameLoop(timestamp) {
     tripleShotTimer = Math.max(0, tripleShotTimer - dt * 1000);
   }
 
-  // Mudança de Fase Normal
-  if (!activeBoss && phase % 3 !== 0 && score >= phase * 400) {
+  // Mudança de Fase Normal (fases que não são múltiplas de 10)
+  if (!activeBoss && phase % 10 !== 0 && score >= phase * 400) {
     phase++;
     bossSpawnedThisPhase = false;
     waveEl.textContent = phase;
@@ -680,6 +699,7 @@ function startGame() {
 
   score = 0; lives = 3; phase = 1;
   tripleShotTimer = 0;
+  lastLifeDropTime = 0;
   spawnTimer = 0;
   lastFrameTime = 0;
 
@@ -727,7 +747,7 @@ window.addEventListener('keydown', e => {
   }
   if ((e.key === 'p' || e.key === 'P') && gameRunning) {
     paused = !paused;
-    if (!paused) lastFrameTime = performance.now(); // Evita salto de tempo ao despausar
+    if (!paused) lastFrameTime = performance.now();
   }
 });
 
