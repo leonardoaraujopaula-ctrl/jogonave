@@ -13,10 +13,12 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  user-select: none;
 }
 
 .container { 
   position: relative; 
+  transform-origin: center center;
 }
 
 /* HUD */
@@ -38,13 +40,13 @@ body {
 /* BARRA DE VIDA DO BOSS */
 .boss-hud {
   position: absolute;
-  top: 50px;
+  top: 52px;
   left: 50%;
   transform: translateX(-50%);
   width: 60%;
   text-align: center;
   z-index: 15;
-  transition: all 0.3s ease;
+  transition: opacity 0.3s ease;
 }
 
 .boss-hud.hidden {
@@ -73,12 +75,13 @@ body {
   width: 100%;
   height: 100%;
   background: linear-gradient(90deg, #ff0055, #ff5500);
-  transition: width 0.2s ease;
+  transition: width 0.15s ease;
 }
 
 /* Canvas */
 #game-container {
   position: relative;
+  box-sizing: content-box;
   width: 800px;
   height: 500px;
   background: #000011;
@@ -115,11 +118,11 @@ canvas {
   border-radius: 25px;
   text-align: center;
   box-shadow: 0 0 80px #00ffff, inset 0 0 60px rgba(0, 255, 255, 0.15);
-  min-width: 420px;
+  min-width: 440px;
 }
 
 .menu-content h1 {
-  font-size: 2.6em;
+  font-size: 2.4em;
   margin-bottom: 5px;
   background: linear-gradient(#00ffff, #44ddff);
   background-clip: text;
@@ -129,7 +132,7 @@ canvas {
 }
 
 .subtitle {
-  font-size: 1.1em;
+  font-size: 1.05em;
   color: #aaccff;
   margin-bottom: 20px;
 }
@@ -171,23 +174,55 @@ canvas {
 
 .menu-buttons button {
   width: 100%;
-  padding: 14px;
+  padding: 13px;
   margin: 6px 0;
-  font-size: 18px;
+  font-size: 17px;
+  font-family: inherit;
   font-weight: bold;
   background: linear-gradient(#ff0088, #cc0066);
   color: white;
   border: none;
   border-radius: 12px;
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 8px 25px rgba(255, 0, 120, 0.5);
+  transition: all 0.2s ease;
+  box-shadow: 0 6px 20px rgba(255, 0, 120, 0.45);
 }
 
 .menu-buttons button:hover {
-  transform: scale(1.05) translateY(-2px);
+  transform: scale(1.04) translateY(-2px);
   background: linear-gradient(#ff44aa, #ff0088);
-  box-shadow: 0 0 35px #ff00ff;
+  box-shadow: 0 0 30px #ff00ff;
+}
+
+/* CAIXAS DE INFORMAÇÃO (COMO JOGAR / CRÉDITOS) */
+.info-box {
+  margin: 18px 0;
+  padding: 16px 20px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 2px solid #00ffff;
+  border-radius: 12px;
+  text-align: left;
+  font-family: Arial, sans-serif;
+  font-size: 0.98em;
+  line-height: 1.65;
+  color: #e0f4ff;
+}
+
+.info-box.center-text {
+  text-align: center;
+}
+
+.highlight-text {
+  font-family: 'Arial Black', Arial, sans-serif;
+  color: #00ffff;
+  font-size: 1.2em;
+  margin-bottom: 8px;
+}
+
+.info-divider {
+  border: none;
+  border-top: 1px solid rgba(0, 255, 255, 0.3);
+  margin: 10px 0;
 }
 
 /* GAME OVER */
@@ -205,7 +240,7 @@ canvas {
   border-radius: 12px;
   border: 2px solid #ff0055;
   margin-bottom: 20px;
-  font-size: 1.2em;
+  font-size: 1.15em;
 }
 
 .final-stats p {
@@ -220,22 +255,23 @@ canvas {
 
 /* RANKING */
 .ranking-list {
-  margin: 20px 0;
+  margin: 18px 0;
   text-align: left;
-  max-height: 250px;
+  max-height: 240px;
   overflow-y: auto;
   padding: 10px;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(0, 0, 0, 0.35);
   border-radius: 12px;
   border: 2px solid #00ffff;
+  font-family: Arial, sans-serif;
 }
 
 .ranking-list p {
-  font-size: 1.1em;
+  font-size: 1.05em;
   padding: 8px 12px;
   margin: 6px 0;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .ranking-list p:nth-child(1) { color: #ffd700; font-weight: bold; }
