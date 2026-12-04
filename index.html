@@ -7,8 +7,9 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="container">
+  <div class="container" id="mainContainer">
 
+    <!-- MENU PRINCIPAL -->
     <div id="menu" class="screen active">
       <div class="menu-content">
         <h1>🚀 SPACE SHOOTER</h1>
@@ -28,6 +29,7 @@
       </div>
     </div>
 
+    <!-- TELA DO JOGO -->
     <div id="gameScreen" class="screen">
       <div id="game-container">
         <div class="hud" id="gameInfo">
@@ -47,6 +49,7 @@
       </div>
     </div>
 
+    <!-- GAME OVER -->
     <div id="gameOverScreen" class="screen">
       <div class="menu-content game-over-content">
         <h1 class="game-over-title">💥 GAME OVER</h1>
@@ -64,11 +67,48 @@
       </div>
     </div>
 
+    <!-- RANKING -->
     <div id="rankingScreen" class="screen">
       <div class="menu-content">
         <h1>🏆 RANKING</h1>
         <div id="rankingList" class="ranking-list"></div>
-        <button id="backToMenuBtn">← VOLTAR AO MENU</button>
+        <div class="menu-buttons">
+          <button id="backToMenuBtn">← VOLTAR AO MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMO JOGAR -->
+    <div id="howToPlayScreen" class="screen">
+      <div class="menu-content">
+        <h1>❔ COMO JOGAR</h1>
+        <div class="info-box">
+          <p><strong>🕹️ Mover:</strong> Setas ou teclas W, A, S, D</p>
+          <p><strong>🔫 Atirar:</strong> Segure Espaço ou clique na tela</p>
+          <p><strong>⏸️ Pausar:</strong> Tecla P</p>
+          <hr class="info-divider">
+          <p><strong>⚡ ×3 (Verde):</strong> Ativa tiro triplo por 8 segundos</p>
+          <p><strong>❤️ Vida (Rosa):</strong> Restaura +1 vida (raro)</p>
+          <p><strong>👾 Chefão:</strong> Aparece a cada 3 fases</p>
+        </div>
+        <div class="menu-buttons">
+          <button id="closeHowToPlayBtn">← VOLTAR AO MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CRÉDITOS -->
+    <div id="creditsScreen" class="screen">
+      <div class="menu-content">
+        <h1>ℹ️ CRÉDITOS</h1>
+        <div class="info-box center-text">
+          <p class="highlight-text">🚀 SPACE SHOOTER</p>
+          <p>Desenvolvido com HTML5 Canvas, CSS3 e JavaScript puro.</p>
+          <p>Efeitos sonoros sintetizados via Web Audio API.</p>
+        </div>
+        <div class="menu-buttons">
+          <button id="closeCreditsBtn">← VOLTAR AO MENU</button>
+        </div>
       </div>
     </div>
 
